@@ -31,11 +31,11 @@ input[type=number] { width:100%; padding:11px 12px; border:1px solid var(--line)
 .sheet { width:210mm; height:297mm; background:#fff; color:#000; position:relative; box-shadow:0 4px 20px rgba(0,0,0,.2); overflow:hidden; page-break-after:always; break-after:page; }
 .sheet:last-child { page-break-after:auto; break-after:auto; }
 .labels { position:absolute; display:grid; grid-template-columns:105mm 105mm; grid-auto-rows:70mm; }
-.label { width:105mm; height:70mm; display:flex; align-items:center; gap:5mm; padding:6mm 7mm; overflow:hidden; font-family:Arial,Helvetica,sans-serif; }
+.label { width:105mm; height:70mm; display:flex; align-items:center; gap:4mm; padding:5mm 6mm; overflow:hidden; font-family:Arial,Helvetica,sans-serif; }
 .guides .label { outline:.2mm dashed #999; outline-offset:-.1mm; }
-.label svg { width:50mm; height:50mm; flex:none; shape-rendering:crispEdges; }
+.label svg { width:48mm; height:48mm; flex:none; shape-rendering:crispEdges; }
 .txt { flex:1; min-width:0; }
-.txt .id { font-size:9.5mm; font-weight:800; letter-spacing:.2mm; line-height:1; }
+.txt .id { white-space:nowrap; font-size:8.5mm; font-weight:800; letter-spacing:.2mm; line-height:1; }
 .txt .t { font-size:4mm; margin-top:3mm; line-height:1.25; color:#222; }
 .txt .u { font-size:2.6mm; margin-top:3mm; color:#555; word-break:break-all; line-height:1.25; }
 
