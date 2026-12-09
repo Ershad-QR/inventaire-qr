@@ -9,10 +9,10 @@
   },
   "QR00001": {
     "QR_ID": "QR00001",
-    "Nom_Appareil": "Test nom de l'appareil",
-    "Emplacement": "Githib",
-    "Modifie_Par": "Ershad KHAIRZAD",
-    "Commentaire": "Mis ici pour tester github",
-    "Date_MAJ": "26/10/2026 14:57:17"
+    "Nom_Appareil": "Test cloudflare",
+    "Emplacement": "B41",
+    "Modifie_Par": "Ershad Khairzad",
+    "Commentaire": "",
+    "Date_MAJ": "09/12/2026 17:17:50"
   }
 }
