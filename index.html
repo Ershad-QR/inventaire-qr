@@ -244,16 +244,10 @@ tbody tr { cursor: pointer; } tbody tr:hover { background: var(--primary-soft); 
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
-const GITHUB_USER  = "Ershad-QR";
-const GITHUB_REPO  = "inventaire-qr";
+const WORKER_URL   = "https://inventaire-qr.external-ershad-khairzad.workers.dev";   // adresse du Worker Cloudflare (voir worker/LISEZ-MOI.md)
 const MOT_DE_PASSE = "Lipsheim";
 const DATA_FILE    = "inventaire.json";
 const NB_ETIQUETTES = 200;
-
-function getToken() {
-  const parts = ["gh", "p_", "sU4e9", "br1Ci", "G4g2v", "ZzWqS", "2BalU", "YxM6N", "0Dm4q", "I"];
-  return parts.join("");
-}
 
 let db = {}, fileSha = null, loaded = false, loadError = false, currentId = null, cameFrom = "/";
 let sort = { key: "QR_ID", dir: 1 };
@@ -268,14 +262,11 @@ const items = () => Object.values(db).filter(r => r && r.Nom_Appareil);
 async function loadDatabase() {
   loadError = false;
   try {
-    // 1) API GitHub (données les plus fraîches), 2) fichier publié sur le site
     let ok = false;
-    try {
-      const r = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DATA_FILE}?_=${Date.now()}`, { headers: { Authorization: "token " + getToken() } });
-      if (r.ok) { const d = await r.json(); fileSha = d.sha; db = JSON.parse(b64dec(d.content)); ok = true; }
-      else if (r.status === 404) { db = {}; fileSha = null; ok = true; }
-    } catch (e) {}
-    if (!ok) {
+    if (WORKER_URL) {
+      try { const r = await fetch(WORKER_URL + "/data"); if (r.ok) { db = (await r.json()).db; ok = true; } } catch (e) {}
+    }
+    if (!ok) { // repli : fichier publié avec le site
       const r = await fetch(`${DATA_FILE}?_=${Date.now()}`);
       if (!r.ok) throw new Error("load");
       db = await r.json();
@@ -420,23 +411,20 @@ async function saveEquipment() {
   const nom = $("inputNomAppareil").value.trim(), emp = $("inputEmplacement").value.trim(),
         par = $("inputModifiePar").value.trim(), com = $("inputCommentaire").value.trim();
   if (!nom || !emp || !par) { toast("Renseignez le nom de l'appareil, l'emplacement et votre nom."); return; }
+  if (!WORKER_URL) { toast("Enregistrement indisponible : service non configuré."); return; }
   localStorage.setItem("inv_qr_name", par);
   const btn = $("btnSave"); btn.textContent = "⏳ Enregistrement…"; btn.disabled = true;
-  const api = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DATA_FILE}`;
   try {
-    const chk = await fetch(api + "?_=" + Date.now(), { headers: { Authorization: "token " + getToken() } });
-    if (chk.status === 200) { const d = await chk.json(); fileSha = d.sha; db = JSON.parse(b64dec(d.content)); }
-    else if (chk.status !== 404) throw new Error("auth");
-    db[currentId] = { QR_ID: currentId, Nom_Appareil: nom, Emplacement: emp, Modifie_Par: par, Commentaire: com, Date_MAJ: new Date().toLocaleString("fr-FR") };
-    const body = { message: "MAJ " + currentId, content: b64enc(JSON.stringify(db, null, 2)) };
-    if (fileSha) body.sha = fileSha;
-    const put = await fetch(api, { method: "PUT", headers: { Authorization: "token " + getToken(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!put.ok) throw new Error("put");
-    fileSha = (await put.json()).content.sha;
-    loaded = true; renderDevice(currentId);
+    const r = await fetch(WORKER_URL + "/save", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: localStorage.getItem("inv_qr_auth") || "", id: currentId, nom, emplacement: emp, modifiePar: par, commentaire: com })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "erreur");
+    db = data.db; loaded = true; renderDevice(currentId);
     $("inputCommentaire").value = "";
     $("msgBox").classList.remove("hidden"); setTimeout(() => $("msgBox").classList.add("hidden"), 4000);
-  } catch (e) { toast("Enregistrement impossible (accès GitHub refusé ou réseau)."); }
+  } catch (e) { toast("Enregistrement impossible : " + e.message); }
   btn.textContent = "💾 Enregistrer"; btn.disabled = false;
 }
 
