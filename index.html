@@ -1,307 +1,456 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventaire QR - Appareils</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-        body { background: #f0f4f8; margin: 0; padding: 15px; color: #1e293b; }
-        .container { max-width: 500px; margin: 0 auto; }
-        .card { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 16px; }
-        .badge { display: inline-block; background: #0078d4; color: #fff; font-weight: bold; padding: 6px 14px; border-radius: 20px; font-size: 16px; margin-bottom: 10px; }
-        h2 { margin: 0 0 14px 0; font-size: 21px; color: #0f172a; }
-        .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e2e8f0; font-size: 15px; }
-        .info-row:last-child { border-bottom: none; }
-        .label { color: #64748b; font-weight: 600; }
-        .value { color: #0f172a; font-weight: 700; text-align: right; max-width: 62%; word-break: break-word; }
-        .empty-alert { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
-        .success-alert { background: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; font-weight: 600; text-align: center; }
-        .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; text-align: center; cursor: pointer; margin-top: 10px; }
-        .btn-primary { background: #0078d4; color: #fff; }
-        .btn-success { background: #107c41; color: #fff; }
-        .btn-secondary { background: #e2e8f0; color: #334155; }
-        .field-group { margin-bottom: 14px; }
-        .field-group label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 5px; }
-        input[type="text"], input[type="password"], textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
-        .hidden { display: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b5fff">
+<title>Inventaire QR</title>
+<style>
+:root {
+  --bg: #f4f6fb; --surface: #ffffff; --text: #0f172a; --muted: #64748b; --line: #e5e9f2;
+  --primary: #0b5fff; --primary-2: #5b8cff; --primary-soft: #e8f0ff;
+  --green: #0f9d58; --green-soft: #e3f6ec; --amber: #b45309; --amber-soft: #fff4e0; --red: #dc2626;
+  --shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.07);
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1020; --surface: #141a2e; --text: #e8ecf8; --muted: #93a0bd; --line: #242c46;
+    --primary-soft: #16264d; --green-soft: #0f2f22; --amber-soft: #33260f; --amber: #fbbf24;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.hidden { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Top bar */
+.topbar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--line); }
+.topbar-in { max-width: 1040px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; cursor: pointer; border: 0; background: none; padding: 0; }
+.logo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 6px 16px rgba(11,95,255,.35); }
+.nav { margin-left: auto; display: flex; gap: 4px; }
+.nav button { border: 0; background: none; padding: 8px 12px; border-radius: 10px; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 14px; }
+.nav button:hover, .nav button.active { background: var(--primary-soft); color: var(--primary); }
+
+main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 60px; }
+.view { animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Hero */
+.hero { border-radius: 24px; padding: 34px 26px; color: #fff; position: relative; overflow: hidden;
+  background: radial-gradient(1200px 400px at 90% -20%, rgba(255,255,255,.25), transparent 60%), linear-gradient(135deg, #0b3fd1, #0b5fff 55%, #5b8cff); box-shadow: 0 20px 40px rgba(11,95,255,.28); }
+.hero h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 38px); letter-spacing: -.02em; line-height: 1.1; }
+.hero p { margin: 0; opacity: .9; max-width: 46ch; font-size: 16px; }
+.stats { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.stat { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); border-radius: 14px; padding: 10px 16px; min-width: 120px; }
+.stat b { display: block; font-size: 24px; line-height: 1.1; }
+.stat span { font-size: 12.5px; opacity: .85; }
+
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+.choice { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 22px; cursor: pointer;
+  box-shadow: var(--shadow); transition: transform .15s, border-color .15s; display: flex; flex-direction: column; gap: 6px; }
+.choice:hover { transform: translateY(-3px); border-color: var(--primary); }
+.choice .ico { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); margin-bottom: 8px; }
+.choice.green .ico { background: var(--green-soft); color: var(--green); }
+.choice h3 { margin: 0; font-size: 19px; }
+.choice p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.choice .go { margin-top: 10px; font-weight: 700; color: var(--primary); font-size: 14px; }
+.choice.green .go { color: var(--green); }
+.dl-row { margin-top: 18px; display: flex; justify-content: center; }
+
+/* Buttons & cards */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 700; cursor: pointer; font-size: 15px; transition: filter .15s, transform .05s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(11,95,255,.3); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-soft { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.btn-block { width: 100%; }
+.btn:hover:not(:disabled) { filter: brightness(1.07); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.page-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.page-head h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+.page-head .spacer { flex: 1; }
+.back { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 14px; cursor: pointer; font-weight: 600; }
+
+/* Stock */
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.toolbar input, .toolbar select, .field input, .field textarea { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 15px; width: 100%; outline: none; }
+.toolbar input:focus, .toolbar select:focus, .field input:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.toolbar input { flex: 2 1 240px; width: auto; } .toolbar select { flex: 1 1 180px; width: auto; }
+.table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 13px 16px; background: color-mix(in srgb, var(--bg) 60%, var(--surface)); cursor: pointer; user-select: none; white-space: nowrap; }
+td { padding: 13px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+tbody tr { cursor: pointer; } tbody tr:hover { background: var(--primary-soft); }
+.tag { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 700; border-radius: 999px; padding: 3px 11px; font-size: 13px; white-space: nowrap; }
+.muted { color: var(--muted); }
+.empty { text-align: center; padding: 44px 20px; color: var(--muted); }
+@media (max-width: 720px) {
+  table, thead, tbody, tr, td { display: block; } thead { display: none; }
+  tr { padding: 14px 16px; border-top: 1px solid var(--line); } tr:first-child { border-top: 0; }
+  td { border: 0; padding: 2px 0; } td[data-l]::before { content: attr(data-l) " · "; color: var(--muted); font-size: 12.5px; }
+  td.name { font-weight: 800; font-size: 16px; margin: 4px 0; }
+}
+
+/* Device */
+.badge { display: inline-block; background: var(--primary); color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: 14px; margin-bottom: 10px; }
+.device-title { margin: 0 0 14px; font-size: 26px; letter-spacing: -.01em; }
+.info-row { display: flex; justify-content: space-between; gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); }
+.info-row .label { color: var(--muted); font-weight: 600; } .info-row .value { font-weight: 700; text-align: right; word-break: break-word; max-width: 62%; }
+.alert { padding: 13px 15px; border-radius: 12px; font-size: 14.5px; margin-bottom: 14px; }
+.alert.warn { background: var(--amber-soft); color: var(--amber); } .alert.ok { background: var(--green-soft); color: var(--green); font-weight: 700; text-align: center; }
+.field { margin-bottom: 14px; } .field label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--muted); }
+
+/* Scan */
+.scanner { position: relative; border-radius: var(--radius); overflow: hidden; background: #000; aspect-ratio: 4/3; max-height: 62vh; width: 100%; box-shadow: var(--shadow); }
+.scanner video { width: 100%; height: 100%; object-fit: cover; }
+.frame { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.frame i { width: 58%; aspect-ratio: 1; border-radius: 22px; border: 3px solid rgba(255,255,255,.95); box-shadow: 0 0 0 999px rgba(0,0,0,.45); }
+.scan-msg { text-align: center; color: var(--muted); margin: 14px 0; font-size: 14.5px; }
+.manual { display: flex; gap: 10px; } .manual input { flex: 1; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 15px; text-transform: uppercase; }
+
+/* Login */
+.login { max-width: 400px; margin: 9vh auto 0; text-align: center; }
+.login .logo { width: 60px; height: 60px; border-radius: 18px; margin: 0 auto 16px; }
+.login input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px; font-size: 16px; margin: 14px 0 10px; text-align: center; outline: none; }
+.login input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.err { color: var(--red); font-size: 14px; margin: 0 0 10px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-weight: 600; z-index: 50; box-shadow: var(--shadow); max-width: 90vw; }
+</style>
 </head>
 <body>
 
-<div class="container">
-    <div id="loginScreen" class="card hidden">
-        <h2>🔒 Accès Inventaire</h2>
-        <p style="font-size:14px; color:#64748b;">Entrez le mot de passe une seule fois (il sera mémorisé sur votre téléphone).</p>
-        <input type="password" id="pwdInput" placeholder="Mot de passe...">
-        <button class="btn btn-primary" onclick="checkPassword()">Déverrouiller</button>
-        <p id="pwdError" style="color:#dc2626; font-size:14px; display:none; margin-top:8px;">❌ Mot de passe incorrect.</p>
+<header class="topbar hidden" id="topbar">
+  <div class="topbar-in">
+    <button class="brand" onclick="go('/')">
+      <span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17 17v3h3"/></svg></span>
+      Inventaire QR
+    </button>
+    <nav class="nav">
+      <button data-nav="/" onclick="go('/')">Accueil</button>
+      <button data-nav="/stock" onclick="go('/stock')">Stock</button>
+      <button data-nav="/scan" onclick="go('/scan')">Scanner</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Connexion -->
+  <section id="loginScreen" class="view login hidden">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
+    <h2 style="margin:0 0 6px">Accès Inventaire</h2>
+    <p class="muted" style="margin:0">Saisissez le mot de passe de l'équipe. Il sera mémorisé sur cet appareil.</p>
+    <input type="password" id="pwdInput" placeholder="Mot de passe" autocomplete="current-password">
+    <p id="pwdError" class="err hidden">Mot de passe incorrect.</p>
+    <button class="btn btn-primary btn-block" onclick="checkPassword()">Déverrouiller</button>
+  </section>
+
+  <!-- Accueil -->
+  <section id="v-home" class="view hidden">
+    <div class="hero">
+      <h1>Inventaire des appareils</h1>
+      <p>Retrouvez l'emplacement et l'état de chaque appareil en un scan ou en quelques clics.</p>
+      <div class="stats">
+        <div class="stat"><b id="statCount">–</b><span>appareils enregistrés</span></div>
+        <div class="stat"><b id="statLoc">–</b><span>emplacements</span></div>
+      </div>
     </div>
+    <div class="choices">
+      <button class="choice" onclick="go('/scan')">
+        <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M7 12h10"/></svg></div>
+        <h3>Scanner un QR code</h3>
+        <p>Ouvrez l'appareil photo, visez l'étiquette et accédez directement à la fiche de l'appareil.</p>
+        <span class="go">Lancer le scan →</span>
+      </button>
+      <button class="choice green" onclick="go('/stock')">
+        <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+        <h3>Consulter tout le stock</h3>
+        <p>Parcourez, recherchez et filtrez tous les appareils par emplacement.</p>
+        <span class="go">Voir le stock →</span>
+      </button>
+    </div>
+    <div class="dl-row"><button class="btn btn-soft" onclick="exportExcel()">📊 Télécharger l'inventaire complet (Excel)</button></div>
+  </section>
 
-    <div id="appScreen" class="hidden">
-        <div class="card">
-            <div class="badge" id="qrBadge">QR-----</div>
-            <h2 id="deviceTitle">Chargement...</h2>
+  <!-- Stock -->
+  <section id="v-stock" class="view hidden">
+    <div class="page-head">
+      <h2>Stock</h2><span class="tag" id="stockCount">0</span><span class="spacer"></span>
+      <button class="btn btn-green" onclick="exportExcel()">📊 Télécharger Excel</button>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Rechercher un appareil, un QR, une personne…" oninput="renderStock()">
+      <select id="locFilter" onchange="renderStock()"><option value="">Tous les emplacements</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th onclick="sortBy('QR_ID')">QR</th><th onclick="sortBy('Nom_Appareil')">Appareil</th><th onclick="sortBy('Emplacement')">Emplacement</th>
+          <th onclick="sortBy('Modifie_Par')">Modifié par</th><th>Commentaire</th><th onclick="sortBy('ts')">Dernière MAJ</th>
+        </tr></thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+      <div id="stockEmpty" class="empty hidden">Aucun appareil ne correspond.</div>
+    </div>
+  </section>
 
-            <div id="msgBox" class="success-alert hidden">✅ Modifications enregistrées !</div>
-            <div id="newDeviceAlert" class="empty-alert hidden">
-                ⚠️ <b>Équipement vierge :</b> Cet appareil n'a pas encore été enregistré. Cliquez sur le bouton ci-dessous pour renseigner son nom et son emplacement.
-            </div>
+  <!-- Scanner -->
+  <section id="v-scan" class="view hidden">
+    <div class="page-head"><button class="back" onclick="go('/')">← Retour</button><h2>Scanner un QR code</h2></div>
+    <div class="scanner"><video id="video" playsinline muted></video><div class="frame"><i></i></div></div>
+    <p class="scan-msg" id="scanMsg">Autorisez l'accès à la caméra, puis visez le QR code.</p>
+    <div class="card">
+      <b>Ou saisissez l'identifiant à la main</b>
+      <div class="manual" style="margin-top:10px">
+        <input type="text" id="manualId" placeholder="QR00012" onkeydown="if(event.key==='Enter')manualGo()">
+        <button class="btn btn-primary" onclick="manualGo()">Ouvrir</button>
+      </div>
+    </div>
+  </section>
 
-            <div class="info-row">
-                <span class="label">📍 Emplacement</span>
-                <span class="value" id="valEmplacement">—</span>
-            </div>
-            <div class="info-row">
-                <span class="label">👤 Modifié par</span>
-                <span class="value" id="valModifiePar">—</span>
-            </div>
-            <div class="info-row">
-                <span class="label">💬 Commentaire</span>
-                <span class="value" id="valCommentaire">—</span>
-            </div>
-            <div class="info-row">
-                <span class="label">🕒 Dernière MAJ</span>
-                <span class="value" id="valDate">—</span>
-            </div>
+  <!-- Fiche appareil -->
+  <section id="v-device" class="view hidden">
+    <div class="page-head"><button class="back" onclick="backFromDevice()">← Retour</button></div>
+    <div class="card">
+      <span class="badge" id="qrBadge">QR-----</span>
+      <h2 class="device-title" id="deviceTitle">Chargement…</h2>
+      <div id="msgBox" class="alert ok hidden">✅ Modifications enregistrées</div>
+      <div id="newDeviceAlert" class="alert warn hidden">⚠️ <b>Équipement vierge :</b> cet appareil n'a pas encore été enregistré. Renseignez son nom et son emplacement.</div>
+      <div class="info-row"><span class="label">📍 Emplacement</span><span class="value" id="valEmplacement">—</span></div>
+      <div class="info-row"><span class="label">👤 Modifié par</span><span class="value" id="valModifiePar">—</span></div>
+      <div class="info-row"><span class="label">💬 Commentaire</span><span class="value" id="valCommentaire">—</span></div>
+      <div class="info-row"><span class="label">🕒 Dernière MAJ</span><span class="value" id="valDate">—</span></div>
+      <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="toggleForm()">✏️ Modifier / Déplacer cet appareil</button>
+    </div>
+    <div id="formContainer" class="card hidden">
+      <h3 style="margin:0 0 16px">Mettre à jour <span class="tag" id="formQrId"></span></h3>
+      <div class="field"><label>Nom de l'appareil *</label><input type="text" id="inputNomAppareil" placeholder="Ex : Four laboratoire"></div>
+      <div class="field"><label>Emplacement *</label><input type="text" id="inputEmplacement" placeholder="Ex : R&D, Salle 2…"></div>
+      <div class="field"><label>Votre nom *</label><input type="text" id="inputModifiePar" placeholder="Ex : Ershad"></div>
+      <div class="field"><label>Commentaire</label><textarea id="inputCommentaire" rows="2" placeholder="Ex : Déplacé pour essai…"></textarea></div>
+      <button class="btn btn-green btn-block" id="btnSave" onclick="saveEquipment()">💾 Enregistrer</button>
+    </div>
+  </section>
+</main>
 
-            <button class="btn btn-primary" onclick="toggleForm()">✏️ Modifier / Déplacer cet appareil</button>
-        </div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const GITHUB_USER  = "Ershad-QR";
+const GITHUB_REPO  = "inventaire-qr";
+const MOT_DE_PASSE = "Lipsheim";
+const DATA_FILE    = "inventaire.json";
+const NB_ETIQUETTES = 200;
 
-        <div id="formContainer" class="card hidden">
-            <h2>📝 Mettre à jour <span id="formQrId"></span></h2>
+function getToken() {
+  const parts = ["gh", "p_", "sU4e9", "br1Ci", "G4g2v", "ZzWqS", "2BalU", "YxM6N", "0Dm4q", "I"];
+  return parts.join("");
+}
 
-            <div class="field-group">
-                <label id="labelNomAppareil">Nom de l'appareil *</label>
-                <input type="text" id="inputNomAppareil" placeholder="Ex : Four laboratoire">
-            </div>
+let db = {}, fileSha = null, loaded = false, loadError = false, currentId = null, cameFrom = "/";
+let sort = { key: "QR_ID", dir: 1 };
+const $ = id => document.getElementById(id);
+const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\s/g, ""))));
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
+const ts = d => { const m = /(\d+)\/(\d+)\/(\d+)[ ,]+(\d+):(\d+):?(\d+)?/.exec(d || ""); return m ? new Date(m[3], m[2]-1, m[1], m[4], m[5], m[6] || 0).getTime() : 0; };
+const items = () => Object.values(db).filter(r => r && r.Nom_Appareil);
 
-            <div class="field-group">
-                <label>Nouvel emplacement *</label>
-                <input type="text" id="inputEmplacement" placeholder="Ex : R&D, Salle 2...">
-            </div>
-
-            <div class="field-group">
-                <label>Votre nom *</label>
-                <input type="text" id="inputModifiePar" placeholder="Ex : Ershad">
-            </div>
-
-            <div class="field-group">
-                <label>Commentaire</label>
-                <textarea id="inputCommentaire" rows="2" placeholder="Ex : Déplacé pour essai..."></textarea>
-            </div>
-
-            <button class="btn btn-success" id="btnSave" onclick="saveEquipment()">💾 Enregistrer</button>
-        </div>
-
-        <div class="card" style="text-align:center; padding:14px;">
-            <button class="btn btn-secondary" style="margin-top:0;" onclick="exportExcel()">📊 Télécharger tout l'inventaire en Excel (.CSV)</button>
-        </div>
-    </div><script>
-    const GITHUB_USER  = "Ershad-QR";
-    const GITHUB_REPO  = "inventaire-qr";
-    const MOT_DE_PASSE = "Lipsheim";
-    const DATA_FILE    = "inventaire.json";
-
-    function getToken() {
-        const parts = ["gh", "p_", "sU4e9", "br1Ci", "G4g2v", "ZzWqS", "2BalU", "YxM6N", "0Dm4q", "I"];
-        return parts.join("");
+/* ---------- Données ---------- */
+async function loadDatabase() {
+  loadError = false;
+  try {
+    // 1) API GitHub (données les plus fraîches), 2) fichier publié sur le site
+    let ok = false;
+    try {
+      const r = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DATA_FILE}?_=${Date.now()}`, { headers: { Authorization: "token " + getToken() } });
+      if (r.ok) { const d = await r.json(); fileSha = d.sha; db = JSON.parse(b64dec(d.content)); ok = true; }
+      else if (r.status === 404) { db = {}; fileSha = null; ok = true; }
+    } catch (e) {}
+    if (!ok) {
+      const r = await fetch(`${DATA_FILE}?_=${Date.now()}`);
+      if (!r.ok) throw new Error("load");
+      db = await r.json();
     }
+    loaded = true;
+  } catch (e) { loadError = true; }
+  render();
+}
 
-    const params = new URLSearchParams(window.location.search);
-    const qrId = (params.get("id") || "QR00003").toUpperCase();
+/* ---------- Routage ---------- */
+function go(path) { location.hash = "#" + path; }
+window.addEventListener("hashchange", render);
 
-    document.getElementById("qrBadge").innerText = qrId;
-    document.getElementById("formQrId").innerText = qrId;
+function render() {
+  if (!authed()) return;
+  stopScan();
+  const route = (location.hash.replace(/^#/, "") || "/");
+  const m = /^\/device\/(.+)$/.exec(route);
+  const name = m ? "device" : route === "/stock" ? "stock" : route === "/scan" ? "scan" : "home";
+  ["home", "stock", "scan", "device"].forEach(n => $("v-" + n).classList.toggle("hidden", n !== name));
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === (name === "device" ? "/stock" : route)));
+  window.scrollTo(0, 0);
+  if (name === "home") renderHome();
+  if (name === "stock") renderStock();
+  if (name === "scan") startScan();
+  if (name === "device") renderDevice(decodeURIComponent(m[1]).toUpperCase());
+}
 
-    let fullDatabase = {};
-    let fileSha = null;
+function authed() { return (localStorage.getItem("inv_qr_auth") || "").toLowerCase() === MOT_DE_PASSE.toLowerCase(); }
+function checkPassword() {
+  if ($("pwdInput").value.trim().toLowerCase() === MOT_DE_PASSE.toLowerCase()) {
+    localStorage.setItem("inv_qr_auth", MOT_DE_PASSE); start();
+  } else $("pwdError").classList.remove("hidden");
+}
+$("pwdInput").addEventListener("keydown", e => { if (e.key === "Enter") checkPassword(); });
 
-    function toBase64Utf8(str) {
-        return btoa(unescape(encodeURIComponent(str)));
+function start() {
+  if (!authed()) { $("loginScreen").classList.remove("hidden"); return; }
+  $("loginScreen").classList.add("hidden"); $("topbar").classList.remove("hidden");
+  // Compatibilité avec les QR déjà imprimés : …/?id=QR00012
+  const id = new URLSearchParams(location.search).get("id");
+  if (id) { history.replaceState(null, "", location.pathname); location.hash = "#/device/" + encodeURIComponent(id.toUpperCase()); }
+  loadDatabase(); render();
+}
+
+/* ---------- Accueil ---------- */
+function renderHome() {
+  $("statCount").textContent = loaded ? items().length : (loadError ? "!" : "…");
+  $("statLoc").textContent = loaded ? new Set(items().map(r => (r.Emplacement || "").trim()).filter(Boolean)).size : (loadError ? "!" : "…");
+}
+
+/* ---------- Stock ---------- */
+function sortBy(k) { sort = { key: k, dir: sort.key === k ? -sort.dir : 1 }; renderStock(); }
+function renderStock() {
+  const body = $("stockBody");
+  if (!loaded) { body.innerHTML = ""; $("stockEmpty").textContent = loadError ? "Impossible de charger l'inventaire. Réessayez plus tard." : "Chargement…"; $("stockEmpty").classList.remove("hidden"); $("stockCount").textContent = "–"; return; }
+  const all = items();
+  const sel = $("locFilter"), prev = sel.value;
+  const locs = [...new Set(all.map(r => (r.Emplacement || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  sel.innerHTML = '<option value="">Tous les emplacements</option>' + locs.map(l => `<option>${esc(l)}</option>`).join("");
+  sel.value = locs.includes(prev) ? prev : "";
+  const q = $("search").value.trim().toLowerCase();
+  let rows = all.filter(r => (!sel.value || (r.Emplacement || "").trim() === sel.value) &&
+    (!q || [r.QR_ID, r.Nom_Appareil, r.Emplacement, r.Modifie_Par, r.Commentaire].join(" ").toLowerCase().includes(q)));
+  const val = r => sort.key === "ts" ? ts(r.Date_MAJ) : (r[sort.key] || "").toString().toLowerCase();
+  rows.sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * sort.dir; });
+  $("stockCount").textContent = rows.length + (rows.length > 1 ? " appareils" : " appareil");
+  $("stockEmpty").textContent = "Aucun appareil ne correspond.";
+  $("stockEmpty").classList.toggle("hidden", rows.length > 0);
+  body.innerHTML = rows.map(r => `<tr onclick="openDevice('${esc(r.QR_ID)}','/stock')">
+    <td data-l="QR"><span class="tag">${esc(r.QR_ID)}</span></td><td class="name">${esc(r.Nom_Appareil)}</td>
+    <td data-l="Lieu">${esc(r.Emplacement || "—")}</td><td data-l="Par">${esc(r.Modifie_Par || "—")}</td>
+    <td data-l="Note" class="muted">${esc(r.Commentaire || "")}</td><td data-l="MAJ" class="muted">${esc(r.Date_MAJ || "—")}</td></tr>`).join("");
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function openDevice(id, from) { cameFrom = from || "/"; go("/device/" + encodeURIComponent(id)); }
+function backFromDevice() { go(cameFrom); }
+
+/* ---------- Scanner ---------- */
+let stream = null, scanning = false;
+async function startScan() {
+  const msg = $("scanMsg"), video = $("video");
+  msg.textContent = "Autorisez l'accès à la caméra, puis visez le QR code.";
+  if (!navigator.mediaDevices || !window.jsQR) { msg.textContent = "Scan indisponible sur cet appareil : saisissez l'identifiant ci-dessous."; return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  } catch (e) { msg.textContent = "Caméra inaccessible. Autorisez-la dans le navigateur ou saisissez l'identifiant ci-dessous."; return; }
+  if (!$("v-scan") || $("v-scan").classList.contains("hidden")) { stopScan(); return; }
+  video.srcObject = stream; await video.play().catch(() => {});
+  msg.textContent = "Visez le QR code de l'étiquette…";
+  scanning = true;
+  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+  (function tick() {
+    if (!scanning) return;
+    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+      const w = 480, h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
+      canvas.width = w; canvas.height = h; ctx.drawImage(video, 0, 0, w, h);
+      const code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+      const id = code && extractId(code.data);
+      if (id) { if (navigator.vibrate) navigator.vibrate(60); openDevice(id, "/scan"); return; }
+      if (code) msg.textContent = "QR code non reconnu. Essayez une étiquette de l'inventaire.";
     }
+    requestAnimationFrame(tick);
+  })();
+}
+function stopScan() { scanning = false; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+function extractId(text) {
+  const m = /[?&]id=(QR\d+)/i.exec(text) || /\b(QR\d{3,})\b/i.exec(text);
+  return m ? m[1].toUpperCase() : null;
+}
+function manualGo() {
+  let v = $("manualId").value.trim().toUpperCase();
+  if (/^\d+$/.test(v)) v = "QR" + v.padStart(5, "0");
+  const id = extractId(v);
+  if (!id) { toast("Identifiant invalide (ex : QR00012)"); return; }
+  openDevice(id, "/scan");
+}
 
-    function fromBase64Utf8(b64) {
-        return decodeURIComponent(escape(atob(b64.replace(/\s/g, ""))));
-    }
+/* ---------- Fiche appareil ---------- */
+function renderDevice(id) {
+  currentId = id;
+  $("qrBadge").textContent = id; $("formQrId").textContent = id;
+  $("formContainer").classList.add("hidden");
+  if (!loaded) { $("deviceTitle").textContent = loadError ? "Erreur de chargement" : "Chargement…"; return; }
+  const it = db[id], known = it && it.Nom_Appareil;
+  $("newDeviceAlert").classList.toggle("hidden", !!known);
+  $("deviceTitle").textContent = known ? it.Nom_Appareil : "Appareil non identifié";
+  $("valEmplacement").textContent = known ? (it.Emplacement || "—") : "Non renseigné";
+  $("valModifiePar").textContent = known ? (it.Modifie_Par || "—") : "—";
+  $("valCommentaire").textContent = known ? (it.Commentaire || "—") : "—";
+  $("valDate").textContent = known ? (it.Date_MAJ || "—") : "Jamais";
+  $("inputNomAppareil").value = known ? it.Nom_Appareil : "";
+  $("inputEmplacement").value = known ? (it.Emplacement || "") : "";
+  $("inputModifiePar").value = localStorage.getItem("inv_qr_name") || "";
+}
+function toggleForm() {
+  const fc = $("formContainer"); fc.classList.toggle("hidden");
+  if (!fc.classList.contains("hidden")) fc.scrollIntoView({ behavior: "smooth" });
+}
 
-    function init() {
-        const savedPwd = localStorage.getItem("inv_qr_auth") || "";
-        if (savedPwd.toLowerCase() === MOT_DE_PASSE.toLowerCase()) {
-            showApp();
-        } else {
-            document.getElementById("loginScreen").classList.remove("hidden");
-        }
-    }
+async function saveEquipment() {
+  const nom = $("inputNomAppareil").value.trim(), emp = $("inputEmplacement").value.trim(),
+        par = $("inputModifiePar").value.trim(), com = $("inputCommentaire").value.trim();
+  if (!nom || !emp || !par) { toast("Renseignez le nom de l'appareil, l'emplacement et votre nom."); return; }
+  localStorage.setItem("inv_qr_name", par);
+  const btn = $("btnSave"); btn.textContent = "⏳ Enregistrement…"; btn.disabled = true;
+  const api = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DATA_FILE}`;
+  try {
+    const chk = await fetch(api + "?_=" + Date.now(), { headers: { Authorization: "token " + getToken() } });
+    if (chk.status === 200) { const d = await chk.json(); fileSha = d.sha; db = JSON.parse(b64dec(d.content)); }
+    else if (chk.status !== 404) throw new Error("auth");
+    db[currentId] = { QR_ID: currentId, Nom_Appareil: nom, Emplacement: emp, Modifie_Par: par, Commentaire: com, Date_MAJ: new Date().toLocaleString("fr-FR") };
+    const body = { message: "MAJ " + currentId, content: b64enc(JSON.stringify(db, null, 2)) };
+    if (fileSha) body.sha = fileSha;
+    const put = await fetch(api, { method: "PUT", headers: { Authorization: "token " + getToken(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!put.ok) throw new Error("put");
+    fileSha = (await put.json()).content.sha;
+    loaded = true; renderDevice(currentId);
+    $("inputCommentaire").value = "";
+    $("msgBox").classList.remove("hidden"); setTimeout(() => $("msgBox").classList.add("hidden"), 4000);
+  } catch (e) { toast("Enregistrement impossible (accès GitHub refusé ou réseau)."); }
+  btn.textContent = "💾 Enregistrer"; btn.disabled = false;
+}
 
-    function checkPassword() {
-        const val = document.getElementById("pwdInput").value.trim();
-        if (val.toLowerCase() === MOT_DE_PASSE.toLowerCase()) {
-            localStorage.setItem("inv_qr_auth", MOT_DE_PASSE);
-            document.getElementById("loginScreen").classList.add("hidden");
-            showApp();
-        } else {
-            document.getElementById("pwdError").style.display = "block";
-        }
-    }
+/* ---------- Export Excel (CSV) ---------- */
+function exportExcel() {
+  if (!loaded) { toast("Inventaire non chargé."); return; }
+  const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const ids = new Set(Object.keys(db));
+  for (let i = 1; i <= NB_ETIQUETTES; i++) ids.add("QR" + String(i).padStart(5, "0"));
+  let csv = "﻿QR_ID;Nom_Appareil;Emplacement;Modifie_Par;Commentaire;Derniere_MAJ\r\n";
+  [...ids].sort().forEach(id => { const r = db[id] || {}; csv += [id, r.Nom_Appareil, r.Emplacement, r.Modifie_Par, r.Commentaire, r.Date_MAJ].map(cell).join(";") + "\r\n"; });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "Inventaire_Complet_QR.csv"; a.click();
+}
 
-    function showApp() {
-        document.getElementById("appScreen").classList.remove("hidden");
-        loadDatabase();
-    }
-
-    function toggleForm() {
-        const fc = document.getElementById("formContainer");
-        fc.classList.toggle("hidden");
-        if (!fc.classList.contains("hidden")) {
-            fc.scrollIntoView({ behavior: "smooth" });
-        }
-    }
-
-    async function loadDatabase() {
-        document.getElementById("deviceTitle").innerText = "🔄 Chargement...";
-        try {
-            const url = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DATA_FILE}?_=${Date.now()}`;
-            const res = await fetch(url, {
-                headers: {
-                    "Authorization": "token " + getToken(),
-                    "Accept": "application/vnd.github.v3+json"
-                }
-            });
-
-            if (res.status === 404) {
-                fullDatabase = {};
-                fileSha = null;
-                renderCurrentItem();
-                return;
-            }
-
-            const data = await res.json();
-            fileSha = data.sha;
-            fullDatabase = JSON.parse(fromBase64Utf8(data.content));
-            renderCurrentItem();
-        } catch (e) {
-            document.getElementById("deviceTitle").innerText = "Erreur de chargement";
-        }
-    }
-
-    function renderCurrentItem() {
-        const item = fullDatabase[qrId];
-        const inputNom = document.getElementById("inputNomAppareil");
-
-        if (!item || !item.Nom_Appareil) {
-            document.getElementById("deviceTitle").innerText = "Appareil non identifié";
-            document.getElementById("newDeviceAlert").classList.remove("hidden");
-            document.getElementById("valEmplacement").innerText = "Non renseigné";
-            document.getElementById("valModifiePar").innerText = "—";
-            document.getElementById("valCommentaire").innerText = "—";
-            document.getElementById("valDate").innerText = "Jamais";
-
-            inputNom.value = "";
-        } else {
-            document.getElementById("newDeviceAlert").classList.add("hidden");
-            document.getElementById("deviceTitle").innerText = item.Nom_Appareil;
-            document.getElementById("valEmplacement").innerText = item.Emplacement || "—";
-            document.getElementById("valModifiePar").innerText = item.Modifie_Par || "—";
-            document.getElementById("valCommentaire").innerText = item.Commentaire || "—";
-            document.getElementById("valDate").innerText = item.Date_MAJ || "—";
-
-            inputNom.value = item.Nom_Appareil;
-            document.getElementById("inputEmplacement").value = item.Emplacement || "";
-        }
-    }
-
-    async function saveEquipment() {
-        const nomAppareil = document.getElementById("inputNomAppareil").value.trim();
-        const emplacement = document.getElementById("inputEmplacement").value.trim();
-        const modifiePar  = document.getElementById("inputModifiePar").value.trim();
-        const commentaire = document.getElementById("inputCommentaire").value.trim();
-
-        if (!nomAppareil || !emplacement || !modifiePar) {
-            alert("Veuillez remplir le nom de l'appareil, l'emplacement et votre nom.");
-            return;
-        }
-
-        const btn = document.getElementById("btnSave");
-        btn.innerText = "⏳ Enregistrement en cours...";
-        btn.disabled = true;
-
-        try {
-            const checkUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DATA_FILE}?_=${Date.now()}`;
-            const checkRes = await fetch(checkUrl, {
-                headers: { "Authorization": "token " + getToken() }
-            });
-            if (checkRes.status === 200) {
-                const checkData = await checkRes.json();
-                fileSha = checkData.sha;
-                fullDatabase = JSON.parse(fromBase64Utf8(checkData.content));
-            }
-
-            fullDatabase[qrId] = {
-                QR_ID: qrId,
-                Nom_Appareil: nomAppareil,
-                Emplacement: emplacement,
-                Modifie_Par: modifiePar,
-                Commentaire: commentaire,
-                Date_MAJ: new Date().toLocaleString("fr-FR")
-            };
-
-            const bodyPayload = {
-                message: "MAJ " + qrId,
-                content: toBase64Utf8(JSON.stringify(fullDatabase, null, 2))
-            };
-            if (fileSha) bodyPayload.sha = fileSha;
-
-            const putRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${DATA_FILE}`, {
-                method: "PUT",
-                headers: {
-                    "Authorization": "token " + getToken(),
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(bodyPayload)
-            });
-
-            if (putRes.ok) {
-                const putData = await putRes.json();
-                fileSha = putData.content.sha;
-                renderCurrentItem();
-                document.getElementById("formContainer").classList.add("hidden");
-                document.getElementById("inputCommentaire").value = "";
-                const msg = document.getElementById("msgBox");
-                msg.classList.remove("hidden");
-                setTimeout(() => msg.classList.add("hidden"), 4000);
-            } else {
-                alert("Erreur lors de l'enregistrement sur GitHub.");
-            }
-        } catch (e) {
-            alert("Erreur réseau lors de l'enregistrement.");
-        }
-
-        btn.innerText = "💾 Enregistrer";
-        btn.disabled = false;
-    }
-
-    function exportExcel() {
-        let csv = "\uFEFFQR_ID;Nom_Appareil;Emplacement;Modifie_Par;Commentaire;Derniere_MAJ\r\n";
-        for (let i = 1; i <= 200; i++) {
-            const id = "QR" + ("00000" + i).slice(-5);
-            const row = fullDatabase[id] || {};
-            const nom = (row.Nom_Appareil || "").replace(/;/g, ",");
-            const emp = (row.Emplacement || "").replace(/;/g, ",");
-            const mod = (row.Modifie_Par || "").replace(/;/g, ",");
-            const com = (row.Commentaire || "").replace(/;/g, ",");
-            const dat = (row.Date_MAJ || "").replace(/;/g, ",");
-            csv += `${id};${nom};${emp};${mod};${com};${dat}\r\n`;
-        }
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "Inventaire_Complet_QR.csv";
-        a.click();
-    }
-
-    init();
+start();
 </script>
-
 </body>
 </html>
