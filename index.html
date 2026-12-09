@@ -175,7 +175,10 @@ tbody tr { cursor: pointer; } tbody tr:hover { background: var(--primary-soft); 
         <span class="go">Voir le stock →</span>
       </button>
     </div>
-    <div class="dl-row"><button class="btn btn-soft" onclick="exportExcel()">📊 Télécharger l'inventaire complet (Excel)</button></div>
+    <div class="dl-row" style="gap:10px;flex-wrap:wrap">
+      <button class="btn btn-soft" onclick="exportExcel()">📊 Télécharger l'inventaire complet (Excel)</button>
+      <a class="btn btn-soft" href="imprimer.html" style="text-decoration:none">🖨️ Imprimer les étiquettes (105 × 70 mm)</a>
+    </div>
   </section>
 
   <!-- Stock -->
