@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impression des étiquettes – Inventaire QR</title>
+<style>
+:root { --bg:#f4f6fb; --surface:#fff; --text:#0f172a; --muted:#64748b; --line:#e5e9f2; --primary:#0b5fff; --primary-soft:#e8f0ff; }
+@media (prefers-color-scheme: dark) and (not print) { :root { --bg:#0b1020; --surface:#141a2e; --text:#e8ecf8; --muted:#93a0bd; --line:#242c46; --primary-soft:#16264d; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+.panel { max-width: 920px; margin: 0 auto; padding: 20px 18px 8px; }
+.top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.top h1 { margin:0; font-size:24px; letter-spacing:-.01em; }
+.back { text-decoration:none; color:var(--text); border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:9px 14px; font-weight:600; font-size:14px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:14px; box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.07); }
+.grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+label { display:block; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+input[type=number] { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:11px; background:var(--surface); color:var(--text); font:inherit; }
+.chk { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:14px; color:var(--text); font-weight:500; }
+.chk input { width:18px; height:18px; }
+.btn { border:0; border-radius:12px; padding:13px 20px; font-weight:700; font-size:15px; cursor:pointer; background:var(--primary); color:#fff; box-shadow:0 6px 16px rgba(11,95,255,.3); }
+.btn.soft { background:var(--surface); color:var(--text); border:1px solid var(--line); box-shadow:none; }
+.row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+.tips { font-size:14px; color:var(--muted); margin:0; }
+.tips b { color:var(--text); }
+.lock { max-width:420px; margin:12vh auto; text-align:center; padding:0 18px; }
+
+/* Planches */
+#sheets { display:flex; flex-direction:column; align-items:center; gap:14px; padding:10px 0 50px; zoom:.5; }
+.sheet { width:210mm; height:297mm; background:#fff; color:#000; position:relative; box-shadow:0 4px 20px rgba(0,0,0,.2); overflow:hidden; page-break-after:always; break-after:page; }
+.sheet:last-child { page-break-after:auto; break-after:auto; }
+.labels { position:absolute; display:grid; grid-template-columns:105mm 105mm; grid-auto-rows:70mm; }
+.label { width:105mm; height:70mm; display:flex; align-items:center; gap:5mm; padding:6mm 7mm; overflow:hidden; font-family:Arial,Helvetica,sans-serif; }
+.guides .label { outline:.2mm dashed #999; outline-offset:-.1mm; }
+.label svg { width:50mm; height:50mm; flex:none; shape-rendering:crispEdges; }
+.txt { flex:1; min-width:0; }
+.txt .id { font-size:9.5mm; font-weight:800; letter-spacing:.2mm; line-height:1; }
+.txt .t { font-size:4mm; margin-top:3mm; line-height:1.25; color:#222; }
+.txt .u { font-size:2.6mm; margin-top:3mm; color:#555; word-break:break-all; line-height:1.25; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { background:#fff; }
+  .panel, .lock { display:none !important; }
+  #sheets { zoom:1; display:block; padding:0; gap:0; }
+  .sheet { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<div id="lock" class="lock" style="display:none">
+  <h2>Accès réservé</h2>
+  <p>Ouvrez d'abord l'application et saisissez le mot de passe de l'équipe.</p>
+  <a class="back" href="./">Aller à l'accueil</a>
+</div>
+
+<div class="panel" id="panel">
+  <div class="top"><a class="back" href="./">← Accueil</a><h1>Impression des étiquettes</h1></div>
+  <div class="card">
+    <div class="grid">
+      <div><label for="from">De l'étiquette n°</label><input type="number" id="from" min="1" max="200" value="1"></div>
+      <div><label for="to">À l'étiquette n°</label><input type="number" id="to" min="1" max="200" value="8"></div>
+      <div><label for="offY">Marge haute (mm)</label><input type="number" id="offY" step="0.5" value="8.5"></div>
+      <div><label for="offX">Décalage horizontal (mm)</label><input type="number" id="offX" step="0.5" value="0"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="guides"> Afficher le contour des étiquettes (pour un test sur papier blanc)</label>
+    <div class="row">
+      <button class="btn" onclick="window.print()">🖨️ Imprimer</button>
+      <button class="btn soft" onclick="setRange(1,8)">Première planche</button>
+      <button class="btn soft" onclick="setRange(1,200)">Toutes (200)</button>
+      <span id="info" class="tips"></span>
+    </div>
+  </div>
+  <div class="card">
+    <p class="tips"><b>Format :</b> planches Lyreco 105 × 70 mm, 8 étiquettes par page A4 (2 colonnes × 4 lignes).<br>
+    <b>Réglages d'impression :</b> papier A4, échelle <b>100 % / Taille réelle</b> (jamais « Ajuster à la page »), recto uniquement, marges « Aucune ».<br>
+    <b>Test conseillé :</b> imprimez la première planche sur du papier blanc avec le contour activé, superposez-la à une planche d'étiquettes face à la lumière, puis corrigez la marge haute / le décalage si besoin.</p>
+  </div>
+</div>
+
+<div id="sheets"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const BASE = "https://ershad-qr.github.io/inventaire-qr/?id=";
+const MOT_DE_PASSE = "Lipsheim", PER_PAGE = 8, MAX = 200;
+const $ = id => document.getElementById(id);
+
+function qrSvg(text) {
+  const qr = qrcode(0, "M"); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), m = 2; let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + m},${r + m}h1v1h-1z`;
+  const s = n + 2 * m;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+function label(i) {
+  const id = "QR" + String(i).padStart(5, "0");
+  return `<div class="label">${qrSvg(BASE + id)}<div class="txt"><div class="id">${id}</div>
+    <div class="t">Scannez pour consulter ou mettre à jour cet appareil</div><div class="u">${BASE.replace(/\?id=$/, "")}</div></div></div>`;
+}
+function setRange(a, b) { $("from").value = a; $("to").value = b; build(); }
+function build() {
+  let a = Math.max(1, Math.min(MAX, parseInt($("from").value) || 1));
+  let b = Math.max(a, Math.min(MAX, parseInt($("to").value) || a));
+  const offY = parseFloat($("offY").value) || 0, offX = parseFloat($("offX").value) || 0;
+  let html = "";
+  for (let s = a; s <= b; s += PER_PAGE) {
+    let cells = "";
+    for (let i = s; i < s + PER_PAGE && i <= b; i++) cells += label(i);
+    html += `<div class="sheet"><div class="labels" style="top:${offY}mm;left:${offX}mm">${cells}</div></div>`;
+  }
+  const sheets = $("sheets"); sheets.innerHTML = html; sheets.classList.toggle("guides", $("guides").checked);
+  const n = b - a + 1;
+  $("info").textContent = `${n} étiquette${n > 1 ? "s" : ""} · ${Math.ceil(n / PER_PAGE)} page${Math.ceil(n / PER_PAGE) > 1 ? "s" : ""}`;
+}
+["from", "to", "offY", "offX", "guides"].forEach(id => $(id).addEventListener("input", build));
+
+if ((localStorage.getItem("inv_qr_auth") || "").toLowerCase() !== MOT_DE_PASSE.toLowerCase()) {
+  $("lock").style.display = "block"; $("panel").style.display = "none";
+} else build();
+</script>
+</body>
+</html>
